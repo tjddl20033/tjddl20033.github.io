@@ -152,7 +152,7 @@
             <!-- Experience Row 1 -->
             <div class="py-5 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div class="sm:w-1/3">
-                <div class="text-sm font-semibold text-stone-900">에어제타 (AIR ZETA)</div>
+                <div class="text-sm font-semibold text-stone-900">에어제타 (Airzeta)</div>
                 <div class="text-xs text-blue-600 font-medium mt-0.5">운항품질팀 인턴</div>
                 <div class="text-[11px] text-stone-400 font-mono mt-1">2026.04 – 2026.08</div>
               </div>
@@ -518,16 +518,6 @@
             <span>이메일 주소 복사하기 (tjddl20033@gmail.com)</span>
           </button>
 
-          <!-- GitHub Link -->
-          <a href="https://github.com/tjddl20033" target="_blank" rel="noopener noreferrer" class="inline-flex items-center space-x-2 px-5 py-3 text-xs font-semibold text-stone-700 border border-stone-300 rounded-full hover:border-blue-600 hover:text-blue-600 transition-all duration-200">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
-            </svg>
-            <span>GitHub (@tjddl20033)</span>
-          </a>
-        </div>
-      </div>
-
       <div class="mt-20 border-t border-slate-200 pt-8 flex flex-col sm:flex-row justify-between items-center text-xs text-stone-400 gap-2">
         <p>© SEONGLEE PARK. All rights reserved.
         </p>
@@ -605,8 +595,7 @@
   </div>
 
   <!-- FULLSCREEN LIGHTBOX ZOOM VIEWER (Z-50 Layer Above Project Modal) -->
-  <div id="lightboxModal" class="fixed inset-0 z-50 bg-stone-950/90 backdrop-blur-md hidden flex flex-col items-center justify-between p-4 sm:p-6 transition-opacity duration-300">
-    
+  <div id="lightboxModal" class="fixed inset-0 z-[60] hidden bg-stone-950/90 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6 transition-opacity duration-200 opacity-0 select-none">
     <!-- Lightbox Header -->
     <div class="w-full max-w-5xl flex items-center justify-between text-white py-2">
       <span id="lightboxCounter" class="text-xs font-mono text-stone-400">1 / 1</span>
@@ -714,7 +703,8 @@
           { src: "images/newsletter-1.png", caption: "뉴스레터 도입부 및 피드백(VOC) 참여 유도 장치 설계" },
           { src: "images/newsletter-2.png", caption: "타겟 니즈별 취업 프로그램 큐레이션 및 CTA 배치" },
           { src: "images/newsletter-3.png", caption: "가독성을 높인 좌우 비교형 현직자 인터뷰 콘텐츠" },
-          { src: "images/newsletter-4.png", caption: "유저 인게이지먼트 강화를 위한 참여형 테스트 이벤트 기획" }
+          { src: "images/newsletter-4.png", caption: "유저 인게이지먼트 강화를 위한 참여형 이벤트 기획" }
+          { src: "images/newsletter-5.png", caption: "학생 VOC 수집을 위한 피드백 참여 페이지" }
         ]
       },
       {
@@ -921,6 +911,31 @@
     const lightboxNextBtn = document.getElementById('lightboxNextBtn');
 
     let currentLightboxIndex = 0;
+    let lightboxScale = 1;
+    let lightboxTranslateX = 0;
+    let lightboxTranslateY = 0;
+    let isDraggingLightbox = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let hasDraggedLightbox = false;
+
+    function resetLightboxZoom() {
+      lightboxScale = 1;
+      lightboxTranslateX = 0;
+      lightboxTranslateY = 0;
+      isDraggingLightbox = false;
+      updateLightboxTransform(true);
+    }
+
+    function updateLightboxTransform(smooth = true) {
+      const img = lightboxMediaContainer.querySelector('img');
+      if (img) {
+        img.style.transition = smooth ? 'transform 0.15s ease-out' : 'none';
+        img.style.transform = `translate(${lightboxTranslateX}px, ${lightboxTranslateY}px) scale(${lightboxScale})`;
+        img.style.cursor = lightboxScale > 1 ? (isDraggingLightbox ? 'grabbing' : 'grab') : 'zoom-in';
+      }
+      lightboxCounter.innerText = `${currentLightboxIndex + 1} / ${currentModalImages.length} · ${Math.round(lightboxScale * 100)}%`;
+    }
 
     function openLightbox(index) {
       if (!currentModalImages || currentModalImages.length === 0) return;
@@ -937,13 +952,21 @@
       const item = currentModalImages[currentLightboxIndex];
       if (!item) return;
 
-      lightboxCounter.innerText = `${currentLightboxIndex + 1} / ${currentModalImages.length}`;
+      lightboxScale = 1;
+      lightboxTranslateX = 0;
+      lightboxTranslateY = 0;
+      isDraggingLightbox = false;
+
+      lightboxCounter.innerText = `${currentLightboxIndex + 1} / ${currentModalImages.length} · 100%`;
       lightboxCaption.innerText = item.caption;
 
       lightboxMediaContainer.innerHTML = `
         <img 
+          id="lightboxActiveImg"
           src="${item.src}" 
           alt="${item.caption}" 
+          draggable="false"
+          style="transform: translate(0px, 0px) scale(1); transition: transform 0.15s ease-out; cursor: zoom-in;"
           class="max-h-[76vh] max-w-full object-contain rounded-lg shadow-2xl"
           onerror="renderLightboxFallback(this, '${item.src}', '${item.caption}')"
         />
@@ -957,6 +980,62 @@
         lightboxNextBtn.classList.remove('hidden');
       }
     }
+
+    // 마우스 휠 확대(위로 스크롤) / 축소(아래로 스크롤)
+    lightboxModal.addEventListener('wheel', (e) => {
+      if (lightboxModal.classList.contains('hidden')) return;
+      const img = lightboxMediaContainer.querySelector('img');
+      if (!img) return;
+
+      e.preventDefault();
+      const zoomStep = 0.25;
+
+      if (e.deltaY < 0) {
+        lightboxScale = Math.min(4, +(lightboxScale + zoomStep).toFixed(2));
+      } else if (e.deltaY > 0) {
+        lightboxScale = Math.max(1, +(lightboxScale - zoomStep).toFixed(2));
+      }
+
+      if (lightboxScale === 1) {
+        lightboxTranslateX = 0;
+        lightboxTranslateY = 0;
+      }
+
+      updateLightboxTransform(true);
+    }, { passive: false });
+
+    // 확대 상태에서 드래그 이동 및 더블클릭 초기화
+    lightboxMediaContainer.addEventListener('mousedown', (e) => {
+      if (lightboxScale <= 1) return;
+      isDraggingLightbox = true;
+      hasDraggedLightbox = false;
+      dragStartX = e.clientX - lightboxTranslateX;
+      dragStartY = e.clientY - lightboxTranslateY;
+      updateLightboxTransform(false);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDraggingLightbox) return;
+      hasDraggedLightbox = true;
+      lightboxTranslateX = e.clientX - dragStartX;
+      lightboxTranslateY = e.clientY - dragStartY;
+      updateLightboxTransform(false);
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!isDraggingLightbox) return;
+      isDraggingLightbox = false;
+      updateLightboxTransform(true);
+    });
+
+    lightboxMediaContainer.addEventListener('dblclick', () => {
+      if (lightboxScale > 1) {
+        resetLightboxZoom();
+      } else {
+        lightboxScale = 2;
+        updateLightboxTransform(true);
+      }
+    });
 
     function renderLightboxFallback(imgElement, srcPath, caption) {
       const container = imgElement.parentElement;
@@ -981,6 +1060,7 @@
       lightboxModal.classList.remove('opacity-100');
       setTimeout(() => {
         lightboxModal.classList.add('hidden');
+        resetLightboxZoom();
       }, 200);
     }
 
@@ -1009,6 +1089,10 @@
     });
 
     lightboxModal.addEventListener('click', (e) => {
+      if (hasDraggedLightbox) {
+        hasDraggedLightbox = false;
+        return;
+      }
       if (e.target === lightboxModal) {
         closeLightbox();
       }
